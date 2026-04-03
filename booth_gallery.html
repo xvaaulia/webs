@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClickaCam — Gallery</title>
+  <link rel="stylesheet" href="booth_style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="gallery-body">
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="booth.html" class="logo">
+        <div class="logo-mark">C</div>
+        <span class="logo-text">ClickaCam</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="booth.html"             class="nav-link">Home</a></li>
+        <li><a href="booth_photobooth.html"  class="nav-link">Start</a></li>
+        <li><a href="booth_gallery.html"     class="nav-link active">Gallery</a></li>
+      </ul>
+      <div class="nav-right" id="navRight"></div>
+    </div>
+  </nav>
+
+  <!-- Gallery header -->
+  <div class="gallery-header">
+    <div>
+      <h1 class="gallery-title" id="galleryTitle">My Gallery</h1>
+      <p class="gallery-sub" id="gallerySub">Your saved photo strips</p>
+    </div>
+    <div class="gallery-actions">
+      <button class="btn btn-danger btn-sm" id="btnClearAll" onclick="clearAll()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4h4v2"/></svg>
+        Clear All
+      </button>
+      <a href="booth_photobooth.html" class="btn btn-primary btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Session
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div style="max-width:1200px;margin:0 auto;padding:0 40px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:.78rem;font-weight:600;opacity:.5">Sort:</span>
+    <button class="btn btn-secondary btn-sm active-sort" id="sortNewest" onclick="setSort('newest')">Newest First</button>
+    <button class="btn btn-secondary btn-sm" id="sortOldest" onclick="setSort('oldest')">Oldest First</button>
+    <span style="font-size:.78rem;opacity:.4;margin-left:8px" id="countLabel"></span>
+  </div>
+
+  <!-- Grid -->
+  <div class="gallery-grid" id="galleryGrid"></div>
+
+  <!-- Empty state -->
+  <div class="gallery-empty hidden" id="galleryEmpty">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"><path d="M3 9V6a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+    <h3>No photos yet</h3>
+    <p>Take your first photobooth session to see results here</p>
+    <a href="booth_photobooth.html" class="btn btn-primary" style="margin-top:20px">Open Studio</a>
+  </div>
+
+  <!-- Lightbox modal -->
+  <div class="modal-overlay hidden" id="lightbox" onclick="closeLightbox(event)">
+    <div class="modal-box" style="max-width:600px;padding:0;overflow:hidden" onclick="event.stopPropagation()">
+      <div style="position:relative">
+        <img id="lightboxImg" src="" alt="Strip preview" style="width:100%;display:block;max-height:80vh;object-fit:contain;background:#111"/>
+        <button class="modal-close" onclick="closeLightbox()" style="background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.3);color:#fff">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div style="padding:16px 20px;display:flex;gap:10px;border-top:var(--border)">
+        <button class="btn btn-teal btn-sm" id="lbDownload" onclick="downloadEntry(currentLbId)">Download</button>
+        <button class="btn btn-secondary btn-sm" onclick="copyShareLink(currentLbId)">Copy Link</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteEntry(currentLbId)">Delete</button>
+        <span style="margin-left:auto;font-size:.76rem;opacity:.45;align-self:center" id="lbMeta"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    let currentSort = 'newest';
+    let currentLbId = null;
+
+    /* ── Toast ── */
+    function toast(msg, type='') {
+      const tc = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast' + (type ? ' toast-'+type : '');
+      el.textContent = msg;
+      tc.appendChild(el);
+      setTimeout(() => { el.classList.add('toast-out'); setTimeout(() => el.remove(), 350); }, 3200);
+    }
+
+    /* ── Get current user ── */
+    function getCurrentUser() {
+      return JSON.parse(localStorage.getItem('cc_current_user') || 'null');
+    }
+
+    /* ── Get gallery key for current user ── */
+    function galleryKey() {
+      const u = getCurrentUser();
+      return u ? 'cc_gallery_' + u.id : 'cc_gallery_guest';
+    }
+
+    /* ── Load entries ── */
+    function loadEntries() {
+      return JSON.parse(localStorage.getItem(galleryKey()) || '[]');
+    }
+
+    /* ── Render nav user ── */
+    function renderNavUser() {
+      const u = getCurrentUser();
+      const nr = document.getElementById('navRight');
+      if (u) {
+        nr.innerHTML = `
+          <div class="nav-user-btn" id="navUserBtn" style="cursor:pointer">
+            <div class="nav-avatar">${u.name[0].toUpperCase()}</div>
+            <span>${u.name}</span>
+          </div>`;
+        document.getElementById('navUserBtn').addEventListener('click', () => {
+          if (confirm('Logout dari akun ' + u.name + '?')) {
+            localStorage.removeItem('cc_current_user');
+            location.reload();
+          }
+        });
+        document.getElementById('galleryTitle').textContent = u.name + "'s Gallery";
+        document.getElementById('gallerySub').textContent = 'Your saved photo strips';
+      } else {
+        nr.innerHTML = `<a href="booth_login.html" class="btn btn-secondary btn-sm">Login</a>`;
+        document.getElementById('gallerySub').textContent = 'Login to save strips across sessions';
+      }
+    }
+
+    /* ── Render grid ── */
+    function renderGallery() {
+      let entries = loadEntries();
+      if (currentSort === 'oldest') entries = entries.slice().reverse();
+
+      const grid  = document.getElementById('galleryGrid');
+      const empty = document.getElementById('galleryEmpty');
+      const count = document.getElementById('countLabel');
+
+      count.textContent = entries.length + ' strip' + (entries.length !== 1 ? 's' : '');
+
+      if (entries.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        document.getElementById('btnClearAll').disabled = true;
+        return;
+      }
+      empty.classList.add('hidden');
+      document.getElementById('btnClearAll').disabled = false;
+
+      grid.innerHTML = '';
+      entries.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'gallery-card';
+        const d = new Date(entry.createdAt);
+        const dateStr = d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' }) +
+                        ' ' + d.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+        card.innerHTML = `
+          <img class="gallery-card-img" src="${entry.dataURL}" alt="Strip" loading="lazy" onclick="openLightbox('${entry.id}')" />
+          <div class="gallery-card-info">
+            <div class="gallery-card-date">${dateStr}</div>
+            <div class="gallery-card-date" style="margin-top:2px;font-size:.65rem;opacity:.35">${entry.theme || 'classic'} theme &middot; ${entry.photoCount || '?'} photos</div>
+            <div class="gallery-card-actions">
+              <button class="btn btn-teal btn-sm" onclick="downloadEntry('${entry.id}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Save
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deleteEntry('${entry.id}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    /* ── Lightbox ── */
+    function openLightbox(id) {
+      const entries = loadEntries();
+      const entry   = entries.find(e => e.id === id);
+      if (!entry) return;
+      currentLbId = id;
+      document.getElementById('lightboxImg').src = entry.dataURL;
+      const d = new Date(entry.createdAt);
+      document.getElementById('lbMeta').textContent =
+        d.toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+    function closeLightbox(e) {
+      if (!e || e.target === document.getElementById('lightbox')) {
+        document.getElementById('lightbox').classList.add('hidden');
+        currentLbId = null;
+      }
+    }
+
+    /* ── Download ── */
+    function downloadEntry(id) {
+      const entries = loadEntries();
+      const entry   = entries.find(e => e.id === id);
+      if (!entry) return;
+      const a = document.createElement('a');
+      a.download = 'clickacam_' + id + '.png';
+      a.href = entry.dataURL;
+      a.click();
+      toast('Downloading strip...', 'success');
+    }
+
+    /* ── Delete ── */
+    function deleteEntry(id) {
+      if (!confirm('Delete this photo strip?')) return;
+      let entries = loadEntries();
+      entries = entries.filter(e => e.id !== id);
+      localStorage.setItem(galleryKey(), JSON.stringify(entries));
+      toast('Strip deleted', '');
+      closeLightbox();
+      renderGallery();
+    }
+
+    /* ── Clear all ── */
+    function clearAll() {
+      if (!confirm('Delete ALL strips in your gallery? This cannot be undone.')) return;
+      localStorage.setItem(galleryKey(), '[]');
+      toast('Gallery cleared', '');
+      renderGallery();
+    }
+
+    /* ── Copy share link (simulated) ── */
+    function copyShareLink(id) {
+      const fakeUrl = window.location.origin + '/clickacam/strip/' + id;
+      navigator.clipboard.writeText(fakeUrl).then(() => {
+        toast('Link copied to clipboard', 'success');
+      }).catch(() => {
+        toast('Simulated link: ' + fakeUrl, '');
+      });
+    }
+
+    /* ── Sort ── */
+    function setSort(s) {
+      currentSort = s;
+      document.getElementById('sortNewest').style.background = s === 'newest' ? 'var(--black-outline)' : '';
+      document.getElementById('sortNewest').style.color      = s === 'newest' ? 'var(--white)' : '';
+      document.getElementById('sortOldest').style.background = s === 'oldest' ? 'var(--black-outline)' : '';
+      document.getElementById('sortOldest').style.color      = s === 'oldest' ? 'var(--white)' : '';
+      renderGallery();
+    }
+
+    /* ── Navbar scroll ── */
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', scrollY > 40);
+    });
+
+    /* ── Init ── */
+    renderNavUser();
+    renderGallery();
+  </script>
+</body>
+</html>

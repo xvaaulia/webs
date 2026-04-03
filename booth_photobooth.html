@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClickaCam — Studio</title>
+  <link rel="stylesheet" href="booth_style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="studio-body">
+
+  <!-- Flash overlay -->
+  <div class="flash-overlay" id="flashOverlay"></div>
+
+  <!-- Countdown overlay -->
+  <div class="countdown-overlay hidden" id="countdownOverlay">
+    <div class="countdown-num" id="countdownNum">3</div>
+  </div>
+
+  <!-- Hidden canvases -->
+  <canvas id="captureCanvas"></canvas>
+  <canvas id="finalCanvas"></canvas>
+
+  <!-- ======= STUDIO TOPBAR ======= -->
+  <div class="studio-bar">
+    <div class="studio-bar-left">
+      <a href="booth.html" class="studio-back">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Back
+      </a>
+      <a href="booth.html" class="logo" style="gap:8px">
+        <div class="logo-mark logo-mark--sm">C</div>
+        <span class="logo-text" style="font-size:1.1rem">ClickaCam</span>
+      </a>
+      <span class="studio-title" style="color:rgba(28,28,28,.4)">/ Studio</span>
+    </div>
+    <div class="studio-bar-right">
+      <!-- Theme selector -->
+      <select id="themeSelect" onchange="BoothApp.setTheme(this.value)"
+        style="padding:8px 12px;border:var(--border);border-radius:var(--r-md);background:var(--white);font-family:var(--font-body);font-size:.8rem;font-weight:600;box-shadow:var(--shadow-xs);cursor:pointer;">
+        <option value="classic">Classic</option>
+        <option value="minimal">Minimal</option>
+        <option value="bold">Bold</option>
+        <option value="dark">Dark</option>
+      </select>
+      <div id="studioNavUser"></div>
+    </div>
+  </div>
+
+  <!-- ======= THREE-COLUMN STUDIO LAYOUT ======= -->
+  <div class="studio-layout">
+
+    <!-- ════ LEFT PANEL ════ -->
+    <aside class="sp sp-left" id="leftPanel">
+
+      <!-- Mode -->
+      <div class="pb">
+        <div class="pb-label">Input Mode</div>
+        <div class="mode-tabs">
+          <button class="mode-tab active" id="modeTabCam" onclick="BoothApp.switchMode('camera')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            Camera
+          </button>
+          <button class="mode-tab" id="modeTabUp" onclick="BoothApp.switchMode('upload')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload
+          </button>
+        </div>
+      </div>
+
+      <!-- Camera controls -->
+      <div class="pb" id="camControlBlock">
+        <div class="pb-label">Camera</div>
+        <button class="ctrl ctrl-primary" id="btnStartCam" onclick="BoothApp.startCamera()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M3 9V6a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/></svg>
+          Start Camera
+        </button>
+        <button class="ctrl ctrl-danger hidden" id="btnStopCam" onclick="BoothApp.stopCamera()">
+          Stop Camera
+        </button>
+        <div class="cam-settings" id="camSettings">
+          <button class="cam-toggle-btn active" id="btnMirror" onclick="BoothApp.toggleMirror()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M2 12h20"/></svg>
+            Mirror
+          </button>
+          <button class="cam-toggle-btn" id="btnFlip" onclick="BoothApp.flipCamera()" title="Switch camera">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+            Flip
+          </button>
+        </div>
+      </div>
+
+      <!-- Upload controls -->
+      <div class="pb hidden" id="uploadControlBlock">
+        <div class="pb-label">Upload Photo</div>
+        <label class="drop-zone" id="dropZone">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Click or drag image here</span>
+          <input type="file" id="fileInput" accept="image/*" hidden onchange="BoothApp.handleFileUpload(event)" />
+        </label>
+        <button class="ctrl ctrl-primary" onclick="document.getElementById('fileInput').click()">Browse File</button>
+      </div>
+
+      <!-- Frame count -->
+      <div class="pb">
+        <div class="pb-label">
+          Frame Count
+          <span class="pb-label-sub">photos per strip</span>
+        </div>
+        <div class="seg" id="frameCountSeg">
+          <button class="seg-btn active" data-n="2" onclick="BoothApp.setFrameCount(2)">2</button>
+          <button class="seg-btn"        data-n="3" onclick="BoothApp.setFrameCount(3)">3</button>
+          <button class="seg-btn"        data-n="4" onclick="BoothApp.setFrameCount(4)">4</button>
+        </div>
+      </div>
+
+      <!-- Capture -->
+      <div class="pb">
+        <div class="prog-bar-wrap">
+          <span class="prog-label">Capture</span>
+          <span class="prog-count" id="progCount">0 / 2</span>
+        </div>
+        <button class="ctrl ctrl-pink" id="btnCapture" onclick="BoothApp.startCountdown()" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>
+          Capture Photo
+        </button>
+        <div class="prog-dots" id="progDots"></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="pb">
+        <div class="pb-label">Filter</div>
+        <div class="filter-grid">
+          <button class="fchip active" data-filter="none"                             onclick="BoothApp.applyFilter(this)">Normal</button>
+          <button class="fchip"        data-filter="grayscale(100%)"                  onclick="BoothApp.applyFilter(this)">B&amp;W</button>
+          <button class="fchip"        data-filter="sepia(85%)"                       onclick="BoothApp.applyFilter(this)">Sepia</button>
+          <button class="fchip"        data-filter="contrast(1.4) brightness(1.1)"    onclick="BoothApp.applyFilter(this)">Vivid</button>
+          <button class="fchip"        data-filter="hue-rotate(180deg) saturate(1.5)" onclick="BoothApp.applyFilter(this)">Neon</button>
+          <button class="fchip"        data-filter="brightness(1.25) saturate(1.6)"   onclick="BoothApp.applyFilter(this)">Pop</button>
+        </div>
+      </div>
+
+      <!-- Stickers -->
+      <div class="pb">
+        <div class="pb-label">
+          Stickers
+          <span class="pb-label-sub">click to add, drag to move, dbl-click to remove</span>
+        </div>
+        <div class="stk-grid" id="stickerPalette"></div>
+        <button class="ctrl ctrl-ghost" style="margin-top:8px" onclick="BoothApp.clearAllStickers()">Clear All Stickers</button>
+      </div>
+
+      <!-- Frame style -->
+      <div class="pb">
+        <div class="pb-label">Frame Style</div>
+        <div class="frame-grid" id="frameStyleGrid">
+          <button class="frame-opt active" data-style="classic" onclick="BoothApp.setFrameStyle(this,'classic')">
+            <div class="frame-preview fp-classic"></div>
+            <span>Classic</span>
+          </button>
+          <button class="frame-opt" data-style="bold" onclick="BoothApp.setFrameStyle(this,'bold')">
+            <div class="frame-preview fp-bold"></div>
+            <span>Bold</span>
+          </button>
+          <button class="frame-opt" data-style="minimal" onclick="BoothApp.setFrameStyle(this,'minimal')">
+            <div class="frame-preview fp-minimal"></div>
+            <span>Minimal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Edit controls -->
+      <div class="pb" id="editControlsBlock" style="display:none">
+        <div class="pb-label">Edit Selected</div>
+        <button class="ctrl ctrl-danger" onclick="BoothApp.deleteSelected()">Remove Selected Photo</button>
+        <button class="ctrl ctrl-ghost"  onclick="BoothApp.clearSelectedStickers()">Remove Stickers</button>
+      </div>
+
+      <!-- Reset -->
+      <div class="pb">
+        <button class="ctrl ctrl-ghost" onclick="BoothApp.resetAll()">Reset All</button>
+      </div>
+    </aside>
+
+    <!-- ════ CENTER PANEL ════ -->
+    <main class="sp sp-center">
+      <div class="cam-wrap">
+        <div class="cam-label" id="camLabel">Camera Preview</div>
+        <div class="cam-frame" id="camFrame">
+          <div class="cam-corner cam-corner-tl"></div>
+          <div class="cam-corner cam-corner-tr"></div>
+          <div class="cam-corner cam-corner-bl"></div>
+          <div class="cam-corner cam-corner-br"></div>
+
+          <video id="videoEl" autoplay playsinline muted></video>
+          <img id="uploadPreview" class="hidden" alt="Upload preview"
+            style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:block;transition:filter .3s" />
+
+          <div class="cam-placeholder" id="camPlaceholder">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".38"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <p>Camera not started</p>
+            <small>Click "Start Camera" or switch to Upload mode</small>
+          </div>
+
+          <!-- Sticker canvas overlay -->
+          <canvas class="sticker-layer" id="stickerLayer"></canvas>
+        </div>
+        <div class="cam-hint">
+          Press <kbd>Space</kbd> to capture &nbsp;|&nbsp; <kbd>R</kbd> to reset
+        </div>
+      </div>
+
+      <!-- Captured thumbnails -->
+      <div class="thumbs-wrap">
+        <div class="thumbs-label">Captured Photos</div>
+        <div class="thumbs-row" id="thumbsRow"></div>
+      </div>
+    </main>
+
+    <!-- ════ RIGHT PANEL ════ -->
+    <aside class="sp sp-right">
+      <div class="pb">
+        <div class="pb-label">Photo Strip Preview</div>
+      </div>
+
+      <div class="strip-outer">
+        <div class="photo-strip strip-theme-classic" id="photoStrip">
+          <div class="strip-top" id="stripTop">
+            <span class="strip-logo">ClickaCam</span>
+            <span class="strip-date" id="stripDate"></span>
+          </div>
+          <div class="strip-slots" id="stripSlots"></div>
+          <div class="strip-bottom" id="stripBottom">retro photobooth studio</div>
+        </div>
+      </div>
+
+      <div class="pb">
+        <button class="ctrl ctrl-teal" id="btnDownload" onclick="BoothApp.downloadStrip()" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Strip
+        </button>
+        <button class="ctrl ctrl-ghost" id="btnSaveGallery" onclick="BoothApp.saveToGallery()" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M7 7h10"/></svg>
+          Save to Gallery
+        </button>
+        <button class="ctrl ctrl-ghost" onclick="BoothApp.shareStrip()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Copy Share Link
+        </button>
+        <p class="download-meta">PNG format with ClickaCam watermark</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="booth_script.js"></script>
+</body>
+</html>

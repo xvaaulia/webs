@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClickaCam — Retro Photobooth</title>
+  <link rel="stylesheet" href="booth_style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="booth.html" class="logo">
+        <div class="logo-mark">C</div>
+        <span class="logo-text">ClickaCam</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home"     class="nav-link active">Home</a></li>
+        <li><a href="booth_photobooth.html" class="nav-link">Start</a></li>
+        <li><a href="booth_gallery.html"    class="nav-link">Gallery</a></li>
+        <li><a href="#about"    class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-right" id="navRight">
+        <!-- filled by JS -->
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-nav" id="mobileNav">
+      <a href="#home"     class="nav-link">Home</a>
+      <a href="booth_photobooth.html" class="nav-link">Start</a>
+      <a href="booth_gallery.html"    class="nav-link">Gallery</a>
+      <a href="#about"    class="nav-link">About</a>
+    </div>
+  </nav>
+
+  <!-- ======= HERO ======= -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <div class="hero-shape hero-shape-1"></div>
+      <div class="hero-shape hero-shape-2"></div>
+      <div class="hero-shape hero-shape-3"></div>
+      <div class="hero-shape hero-shape-4"></div>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge">Retro Photobooth Studio</div>
+        <h1 class="hero-title">
+          Capture Every<br/>
+          <span class="accent">Moment</span><br/>
+          Your Way
+        </h1>
+        <p class="hero-desc">
+          A browser-based photobooth with filters, stickers, frames, and gallery.
+          Use your webcam or upload photos — no installation needed.
+        </p>
+        <div class="hero-actions">
+          <a href="booth_photobooth.html" class="btn btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M3 9V6a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/></svg>
+            Start Photobooth
+          </a>
+          <a href="booth_gallery.html" class="btn btn-secondary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            View Gallery
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>6+</strong><span>Filters</span></div>
+          <div class="hero-stat"><strong>4</strong><span>Frame Slots</span></div>
+          <div class="hero-stat"><strong>3</strong><span>Themes</span></div>
+          <div class="hero-stat"><strong>100%</strong><span>Free</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="preview-strip">
+          <div class="preview-strip-head">ClickaCam</div>
+          <div class="preview-strip-slot"></div>
+          <div class="preview-strip-slot"></div>
+          <div class="preview-strip-slot"></div>
+          <div class="preview-strip-foot">retro photobooth</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= FEATURES ======= -->
+  <section class="features" id="features">
+    <div class="section-header">
+      <span class="section-label">Features</span>
+      <h2 class="section-title">Everything in One Studio</h2>
+      <p class="section-sub">Six powerful tools built into a single, seamless photobooth experience</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fc-blue reveal">
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+        <h3>Live Camera</h3>
+        <p>Real-time WebRTC webcam preview with mirror mode, camera switching, and countdown capture.</p>
+        <span class="feature-tag">WebRTC</span>
+      </div>
+      <div class="feature-card fc-pink reveal">
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </div>
+        <h3>Filters</h3>
+        <p>6 live filters including grayscale, sepia, vivid, neon and pop. Applied before or after capture.</p>
+        <span class="feature-tag">Canvas API</span>
+      </div>
+      <div class="feature-card fc-yellow reveal">
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <h3>Photo Strip</h3>
+        <p>Build 2–4 photo strips with 3 frame styles and 3 visual themes. Download as high-res PNG.</p>
+        <span class="feature-tag">Custom Strips</span>
+      </div>
+      <div class="feature-card fc-teal reveal">
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 11H5m14 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2m14 0V9a2 2 0 0 0-2-2M5 11V9a2 2 0 0 1 2-2m0 0V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M7 7h10"/></svg>
+        </div>
+        <h3>Gallery</h3>
+        <p>Every result is saved to localStorage. View, download, or delete from your personal gallery.</p>
+        <span class="feature-tag">localStorage</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= HOW IT WORKS ======= -->
+  <section style="padding: 80px 40px; background: var(--black-outline); color: var(--white);" id="how">
+    <div class="section-header">
+      <span class="section-label" style="color:var(--yellow-retro);border-color:var(--yellow-retro);background:rgba(246,200,95,.1)">Simple Process</span>
+      <h2 class="section-title" style="color:var(--white)">Four Steps to Your Strip</h2>
+    </div>
+    <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center;">
+      <div class="step-card reveal" style="flex:1;min-width:160px;max-width:200px;padding:28px 18px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:var(--r-md);text-align:center;">
+        <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--yellow-retro);margin-bottom:12px;">01</div>
+        <h4 style="font-family:var(--font-display);margin-bottom:8px;">Choose Mode</h4>
+        <p style="font-size:.82rem;opacity:.6;line-height:1.5">Webcam or upload from device</p>
+      </div>
+      <div style="width:40px;height:2px;background:rgba(255,255,255,.15);flex-shrink:0;position:relative;">
+        <span style="position:absolute;right:-6px;top:-4px;border:5px solid transparent;border-left:8px solid rgba(255,255,255,.15)"></span>
+      </div>
+      <div class="step-card reveal" style="flex:1;min-width:160px;max-width:200px;padding:28px 18px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:var(--r-md);text-align:center;">
+        <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--yellow-retro);margin-bottom:12px;">02</div>
+        <h4 style="font-family:var(--font-display);margin-bottom:8px;">Capture Photos</h4>
+        <p style="font-size:.82rem;opacity:.6;line-height:1.5">Countdown then snap 2–4 shots</p>
+      </div>
+      <div style="width:40px;height:2px;background:rgba(255,255,255,.15);flex-shrink:0;position:relative;">
+        <span style="position:absolute;right:-6px;top:-4px;border:5px solid transparent;border-left:8px solid rgba(255,255,255,.15)"></span>
+      </div>
+      <div class="step-card reveal" style="flex:1;min-width:160px;max-width:200px;padding:28px 18px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:var(--r-md);text-align:center;">
+        <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--yellow-retro);margin-bottom:12px;">03</div>
+        <h4 style="font-family:var(--font-display);margin-bottom:8px;">Edit Strip</h4>
+        <p style="font-size:.82rem;opacity:.6;line-height:1.5">Add stickers, change theme, pick frame</p>
+      </div>
+      <div style="width:40px;height:2px;background:rgba(255,255,255,.15);flex-shrink:0;position:relative;">
+        <span style="position:absolute;right:-6px;top:-4px;border:5px solid transparent;border-left:8px solid rgba(255,255,255,.15)"></span>
+      </div>
+      <div class="step-card reveal" style="flex:1;min-width:160px;max-width:200px;padding:28px 18px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:var(--r-md);text-align:center;">
+        <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--yellow-retro);margin-bottom:12px;">04</div>
+        <h4 style="font-family:var(--font-display);margin-bottom:8px;">Download</h4>
+        <p style="font-size:.82rem;opacity:.6;line-height:1.5">Save PNG with watermark to gallery</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= ABOUT ======= -->
+  <section style="padding:100px 40px" id="about">
+    <div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:80px;align-items:center" class="reveal">
+      <div>
+        <span class="section-label">About ClickaCam</span>
+        <h2 class="section-title" style="text-align:left">Built for Memories,<br/>Designed to Impress</h2>
+        <p style="font-size:.95rem;line-height:1.75;opacity:.7;margin-bottom:16px;">
+          ClickaCam is a full-featured browser photobooth — no plugins, no install. It uses WebRTC for live camera access and the Canvas API to build, edit, and export professional photo strips.
+        </p>
+        <p style="font-size:.95rem;line-height:1.75;opacity:.7;margin-bottom:28px;">
+          Each user gets a private gallery backed by localStorage. Login to save your strips, switch themes, and manage your collection.
+        </p>
+        <a href="booth_photobooth.html" class="btn btn-primary">Open Studio</a>
+      </div>
+      <div style="display:flex;justify-content:center">
+        <div style="width:200px;background:var(--white);border:var(--border-xl);border-radius:var(--r-md);box-shadow:var(--shadow-lg);overflow:hidden;transform:rotate(-3deg)">
+          <div style="background:var(--pink-retro);height:50px;border-bottom:var(--border)"></div>
+          <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+            <div style="height:68px;background:var(--cream-bg);border:var(--border-2);border-radius:6px;background:linear-gradient(120deg,#2D6CDF22,#4FA3A522)"></div>
+            <div style="height:68px;background:var(--cream-bg);border:var(--border-2);border-radius:6px;background:linear-gradient(120deg,#F77FBE22,#F6C85F22)"></div>
+            <div style="height:68px;background:var(--cream-bg);border:var(--border-2);border-radius:6px;background:linear-gradient(120deg,#F4A26122,#4FA3A522)"></div>
+          </div>
+          <div style="background:var(--yellow-retro);border-top:var(--border);padding:10px;text-align:center;font-family:var(--font-display);font-size:.75rem;font-weight:700">ClickaCam</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo logo">
+          <div class="logo-mark">C</div>
+          <span class="logo-text">ClickaCam</span>
+        </div>
+        <p class="footer-about">A retro photobooth studio for the browser. Built with HTML, CSS and JavaScript.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Navigation</div>
+        <div class="footer-links">
+          <a href="booth.html">Home</a>
+          <a href="booth_photobooth.html">Studio</a>
+          <a href="booth_gallery.html">Gallery</a>
+          <a href="booth_login.html">Login</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-heading">Technology</div>
+        <div class="footer-links">
+          <a href="#">WebRTC Camera</a>
+          <a href="#">Canvas API</a>
+          <a href="#">localStorage</a>
+          <a href="#">Vanilla JavaScript</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>ClickaCam &copy; 2024 — Retro Photobooth Project</span>
+      <span>HTML · CSS · JavaScript</span>
+    </div>
+  </footer>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // Navbar scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', scrollY > 40);
+    });
+    // Hamburger
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('mobileNav').classList.toggle('open');
+    });
+    // Reveal on scroll
+    const revObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: .12 });
+    document.querySelectorAll('.reveal, .feature-card, .step-card').forEach(el => revObs.observe(el));
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const t = document.querySelector(a.getAttribute('href'));
+        if (t) t.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // Nav user display
+    (function renderNavUser() {
+      const user = JSON.parse(localStorage.getItem('cc_current_user') || 'null');
+      const nr = document.getElementById('navRight');
+      if (user) {
+        nr.innerHTML = `
+          <div class="nav-user-btn" id="navUserBtn">
+            <div class="nav-avatar">${user.name[0].toUpperCase()}</div>
+            <span>${user.name}</span>
+          </div>`;
+        document.getElementById('navUserBtn').addEventListener('click', () => {
+          if (confirm('Logout dari akun ' + user.name + '?')) {
+            localStorage.removeItem('cc_current_user');
+            location.reload();
+          }
+        });
+      } else {
+        nr.innerHTML = `<a href="booth_login.html" class="btn btn-secondary btn-sm">Login</a>`;
+      }
+    })();
+  </script>
+</body>
+</html>

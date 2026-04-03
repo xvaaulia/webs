@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClickaCam — Login</title>
+  <link rel="stylesheet" href="booth_style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="login-body">
+
+  <!-- Navbar -->
+  <nav class="navbar scrolled" style="position:absolute">
+    <div class="nav-inner">
+      <a href="booth.html" class="logo">
+        <div class="logo-mark">C</div>
+        <span class="logo-text">ClickaCam</span>
+      </a>
+      <div class="nav-right">
+        <a href="booth.html" class="btn btn-secondary btn-sm">Back to Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Decorative shapes -->
+  <div style="position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0">
+    <div style="position:absolute;width:320px;height:320px;background:var(--yellow-retro);border:4px solid var(--black-outline);border-radius:50%;top:-80px;right:-80px;opacity:.4;"></div>
+    <div style="position:absolute;width:180px;height:180px;background:var(--pink-retro);border:4px solid var(--black-outline);border-radius:50%;bottom:-40px;left:-40px;opacity:.4;"></div>
+  </div>
+
+  <div class="login-wrap">
+    <div class="login-card" style="position:relative;z-index:1">
+      <div class="login-header">
+        <div class="logo" style="justify-content:center;margin-bottom:16px">
+          <div class="logo-mark" style="width:48px;height:48px;font-size:1.6rem">C</div>
+          <span class="logo-text" style="font-size:1.8rem">ClickaCam</span>
+        </div>
+        <p class="login-sub" id="loginSubText">Sign in to your studio account</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="login-tabs">
+        <div class="login-tab active" id="tabLogin" onclick="switchTab('login')">Login</div>
+        <div class="login-tab" id="tabRegister" onclick="switchTab('register')">Register</div>
+      </div>
+
+      <!-- Login form -->
+      <div id="loginForm">
+        <div class="input-group">
+          <label class="input-label" for="loginUsername">Username</label>
+          <input class="input-field" type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username" />
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="loginPassword">Password</label>
+          <input class="input-field" type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="doLogin()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+          Sign In
+        </button>
+        <hr class="login-divider" />
+        <button class="btn btn-secondary" style="width:100%" onclick="doGuestLogin()">
+          Continue as Guest
+        </button>
+      </div>
+
+      <!-- Register form -->
+      <div id="registerForm" class="hidden">
+        <div class="input-group">
+          <label class="input-label" for="regName">Full Name</label>
+          <input class="input-field" type="text" id="regName" placeholder="Your display name" />
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="regUsername">Username</label>
+          <input class="input-field" type="text" id="regUsername" placeholder="Choose a username" autocomplete="username" />
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="regPassword">Password</label>
+          <input class="input-field" type="password" id="regPassword" placeholder="Create a password" autocomplete="new-password" />
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="regConfirm">Confirm Password</label>
+          <input class="input-field" type="password" id="regConfirm" placeholder="Repeat password" autocomplete="new-password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="doRegister()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+          Create Account
+        </button>
+      </div>
+
+      <p class="login-footer-link" id="loginFooterNote"></p>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ── Toast ── */
+    function toast(msg, type='') {
+      const tc = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast' + (type ? ' toast-'+type : '');
+      el.textContent = msg;
+      tc.appendChild(el);
+      setTimeout(() => { el.classList.add('toast-out'); setTimeout(() => el.remove(), 350); }, 3200);
+    }
+
+    /* ── Tab switching ── */
+    function switchTab(tab) {
+      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('loginSubText').textContent =
+        tab === 'login' ? 'Sign in to your studio account' : 'Create a new ClickaCam account';
+    }
+
+    /* ── Redirect if already logged in ── */
+    (function checkLoggedIn() {
+      const u = JSON.parse(localStorage.getItem('cc_current_user') || 'null');
+      if (u) {
+        toast('Already logged in as ' + u.name, 'success');
+        setTimeout(() => window.location.href = 'booth.html', 1000);
+      }
+    })();
+
+    /* ── Login ── */
+    function doLogin() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!username || !password) { toast('Please fill in all fields', 'error'); return; }
+
+      const users = JSON.parse(localStorage.getItem('cc_users') || '[]');
+      const user = users.find(u => u.username === username && u.password === btoa(password));
+      if (!user) { toast('Invalid username or password', 'error'); return; }
+
+      localStorage.setItem('cc_current_user', JSON.stringify({ id: user.id, name: user.name, username: user.username }));
+      toast('Welcome back, ' + user.name + '!', 'success');
+      setTimeout(() => window.location.href = 'booth_photobooth.html', 900);
+    }
+
+    /* ── Register ── */
+    function doRegister() {
+      const name     = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirm  = document.getElementById('regConfirm').value;
+
+      if (!name || !username || !password) { toast('Please fill in all fields', 'error'); return; }
+      if (password !== confirm)             { toast('Passwords do not match', 'error'); return; }
+      if (password.length < 4)             { toast('Password must be at least 4 characters', 'error'); return; }
+      if (!/^[a-zA-Z0-9_]+$/.test(username)) { toast('Username: letters, numbers and _ only', 'error'); return; }
+
+      const users = JSON.parse(localStorage.getItem('cc_users') || '[]');
+      if (users.find(u => u.username === username)) { toast('Username already taken', 'error'); return; }
+
+      const newUser = { id: 'u_' + Date.now(), name, username, password: btoa(password), createdAt: new Date().toISOString() };
+      users.push(newUser);
+      localStorage.setItem('cc_users', JSON.stringify(users));
+      localStorage.setItem('cc_current_user', JSON.stringify({ id: newUser.id, name, username }));
+
+      toast('Account created! Welcome, ' + name + '!', 'success');
+      setTimeout(() => window.location.href = 'booth_photobooth.html', 900);
+    }
+
+    /* ── Guest login ── */
+    function doGuestLogin() {
+      const guestId = 'guest_' + Date.now();
+      localStorage.setItem('cc_current_user', JSON.stringify({ id: guestId, name: 'Guest', username: guestId, isGuest: true }));
+      toast('Continuing as guest', '');
+      setTimeout(() => window.location.href = 'booth_photobooth.html', 700);
+    }
+
+    /* Enter key submit */
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const loginVisible = !document.getElementById('loginForm').classList.contains('hidden');
+      if (loginVisible) doLogin(); else doRegister();
+    });
+  </script>
+</body>
+</html>
